@@ -1,0 +1,43 @@
+name: nestjs-admin-db
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    container_name: ${CONTAINER_NAME:-nestjs-admin-postgres}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nestjs-admin}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      TZ: ${TZ:-Asia/Shanghai}
+      PGTZ: ${TZ:-Asia/Shanghai}
+      # 初始化时使用 UTF8，避免中文乱码
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+    ports:
+      # 只绑定本机回环地址，不对外网暴露
+      - "127.0.0.1:${PG_HOST_PORT:-5432}:5432"
+    command:
+      - postgres
+      - -c
+      - timezone=${TZ:-Asia/Shanghai}
+      - -c
+      - log_timezone=${TZ:-Asia/Shanghai}
+      # 开发环境容忍连接数低的情况，但保留合理上限
+      - -c
+      - max_connections=100
+      # 慢查询日志（超过 500ms 记录），本地调试很有用
+      - -c
+      - log_min_duration_statement=500
+    volumes:
+      # 数据落在 database/data，删掉这个目录等于重置数据库
+      - ./data:/var/lib/postgresql/data
+      # 仅在数据目录为空（首次启动）时执行，用于初始化扩展/基础结构
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    stop_grace_period: 30s      # 给 PG 足够的正常关闭时间，避免脏页丢失
+    shm_size: 256mb

@@ -23,8 +23,8 @@ async function bootstrap() {
   app.useGlobalFilters(new ResponseErrorExceptionFilter())
   app.useGlobalInterceptors(new LoggingInterceptor())
   app.useGlobalInterceptors(new ResponseSuccessTransformInterceptor())
-  await app.listen(3000, () => {
-    console.log(`application started successfully, swagger address: http://127.0.0.1:3000/api`)
+  await app.listen(3002, () => {
+    console.log(`application started successfully, swagger address: http://127.0.0.1:3002/api`)
   })
 }
 bootstrap()
