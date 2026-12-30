@@ -1,5 +1,5 @@
 {
-  "name": "nestjs-admin",
+  "name": "blog-admin",
   "version": "0.0.1",
   "description": "",
   "author": "",
@@ -16,20 +16,14 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "start:pm2": "npx pm2 start dist/main --no-daemon",
-    "db:up": "bash database/start.sh",
-    "db:down": "bash database/stop.sh",
-    "db:logs": "bash database/logs.sh",
-    "db:psql": "bash database/psql.sh",
-    "db:reset": "bash database/reset.sh",
-    "db:seed": "bash database/seed.sh",
-    "start:all": "npm run db:up && npm run start",
     "lint": "eslint \"{src,test}/**/*.ts\" --fix",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e.json"
+    "test:e2e": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e.json",
+    "import:posts": "ts-node -r tsconfig-paths/register src/scripts/import-blog.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.3.3",

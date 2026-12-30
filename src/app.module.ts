@@ -10,9 +10,16 @@ import { PassportModule } from '@nestjs/passport'
 import { EmailService } from './service/email.service'
 import { TestController } from './controller/test.controller'
 import { TaskService } from './task/task.service'
+import { BlogModule } from './module/blog.module'
 
 @Module({
-  imports: [AuthModule, ConfigModule, PassportModule.register({ defaultStrategy: 'jwt' }), ScheduleModule.forRoot()],
+  imports: [
+    AuthModule,
+    ConfigModule,
+    BlogModule,
+    PassportModule.register({ defaultStrategy: 'jwt' }),
+    ScheduleModule.forRoot(),
+  ],
   controllers: [UserController, UploadController, TestController],
   providers: [TaskService, UserService, UploadService, EmailService],
 })

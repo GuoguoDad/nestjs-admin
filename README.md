@@ -117,10 +117,10 @@ pnpm build && pnpm start:prod
 pnpm start:pm2
 ```
 
-服务默认监听 `3000` 端口，启动成功后访问 Swagger 文档：
+服务默认监听 `3002` 端口，启动成功后访问 Swagger 文档：
 
 ```text
-http://127.0.0.1:3000/api
+http://127.0.0.1:3002/api
 ```
 
 ### 5. 测试与代码风格
@@ -249,6 +249,11 @@ const AppDataSource = new DataSource({
 | POST | `/cats/create` | 新增猫（内存演示） | 是 | 未注册模块，暂不可用 |
 | POST | `/cats/queryAll` | 查询猫列表 | 是 | 未注册模块，暂不可用 |
 | GET | `/cats/queryOne/:id` | 按 ID 查询，`ParseIntPipe` 转换校验 | 是 | 未注册模块，暂不可用 |
+| GET | `/blog/posts` | 博客文章列表（`q`/`category`/`tag`/`page`/`pageSize`） | 否 | 可用 |
+| GET | `/blog/posts/:slug` | 博客文章详情（含 `prev`/`next` 相邻文章） | 否 | 可用 |
+| GET | `/blog/meta` | 站点元信息（总数、分类、标签、作者） | 否 | 可用 |
+| GET | `/blog/archive` | 按年份归档 | 否 | 可用 |
+| GET | `/blog/profile` | 作者信息 | 否 | 可用 |
 
 登录请求示例：
 
@@ -264,6 +269,28 @@ curl -X POST http://127.0.0.1:3000/auth/login \
 curl -X POST http://127.0.0.1:3000/test/queryAllUsers \
   -H "Authorization: Bearer <token>"
 ```
+
+## 博客模块（BlogModule）
+
+博客数据存放在 PostgreSQL，实体位于 `src/entity/blog-*.entity.ts`，启动时随 `synchronize: true` 自动建表：
+
+| 表 | 说明 | 字段 |
+| --- | --- | --- |
+| `blog_posts` | 文章 | `id`、`slug`（唯一）、`title`、`date`、`updated`、`category_id`、`brief`、`cover`、`thumbnail`、`markdown`、`reading_time`、`views`、`likes`、`collects`、`comments`、`source`、`gradient_index`、`created_at`、`updated_at` |
+| `blog_categories` | 分类 | `id`、`name`（唯一）、`sort`、`created_at`、`updated_at` |
+| `blog_tags` | 标签 | `id`、`name`（唯一）、`created_at` |
+| `blog_post_tags` | 文章-标签多对多关联 | `post_id` + `tag_id` 联合主键，外键 `ON DELETE CASCADE` |
+| `blog_profile` | 作者信息（单行，`id = 1`） | `name`、`bio`、`job_title`、`avatar`、`juejin`、`article_count`、`followers`、`total_views`、`total_likes`、`updated_at`、`synced_at` |
+
+### 从 Markdown 导入数据
+
+`src/scripts/import-blog.ts` 读取上级目录的 `src/content/posts/*.md` 和 `src/content/profile.json`，解析 frontmatter 并计算 `reading_time`、`thumbnail`、`gradient_index`，在事务中按 slug / name 幂等 upsert，删除 Markdown 中已不存在的文章：
+
+```bash
+pnpm run import:posts
+```
+
+可用环境变量覆盖默认路径：`BLOG_CONTENT_DIR`、`BLOG_PROFILE_FILE`。`BlogService` 负责查询，`BlogImportService` 负责导入，查询接口均不需要鉴权。
 
 ## 已知问题与改进建议
 
